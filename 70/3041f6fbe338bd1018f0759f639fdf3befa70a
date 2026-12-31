@@ -1,0 +1,19 @@
+model_test.go
+  s_25bc3e561bfa7e::t_6a863ea1435703 317,324-325
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "703041f6fbe338bd1018f0759f639fdf3befa70a",
+  "prompts": {},
+  "sessions": {
+    "s_25bc3e561bfa7e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2cbbb-2902-7880-b8e9-296291a0934e",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}

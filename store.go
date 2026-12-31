@@ -81,7 +81,10 @@ func (m *MemoryStore) Create(ctx context.Context, s Session) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	for _, v := range m.sessions {
-		if v.ID == s.ID || v.TokenHash == s.TokenHash || (v.FamilyID == s.FamilyID && v.RotatedAt == nil && v.RevokedAt == nil) {
+		if v.FamilyID == s.FamilyID && v.RevokedAt != nil {
+			return ErrSessionRevoked
+		}
+		if v.ID == s.ID || v.TokenHash == s.TokenHash || v.FamilyID == s.FamilyID {
 			return ErrInvalidSession
 		}
 	}

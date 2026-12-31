@@ -64,3 +64,11 @@ The generated `onAuthChallenge` hook can handle a step-up challenge and retry on
 ## Verification
 
 Run `go test -race -count=1 ./...` and `go vet ./...`. Set `STORETEST_DATABASE_URL` to run the PostgreSQL integration test.
+
+## Formal Concurrency Verification
+
+[`specs/tla/RefreshFamily.tla`](specs/tla/RefreshFamily.tla) models one family with bounded token generations, concurrent refreshes, grace expiration, replay, logout, and token expiration. `RefreshFamily.cfg` checks its safety invariants and, under weak fairness, eventual completion of started refreshes. Run TLC with the configuration in `specs/tla`.
+
+`TestRefreshFamilyExhaustiveModel` explores the corresponding bounded state graph in Go and reports the state and transition counts. `TestRefreshFamilyTraceValidation` checks selected concurrent MemoryStore and, when `STORETEST_DATABASE_URL` is set, PostgreSQL executions against model transitions and observed stored sessions. The existing BFF refresh-storm test exercises in-process coalescing.
+
+These are bounded checks and sampled traces, not a proof of implementation refinement. The model assumes a single login creates a fresh family, abstracts time and upstream refresh, and does not model creation of another session with a previously revoked family ID or coordination between BFF instances. It does not check every possible database schedule.

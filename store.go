@@ -121,15 +121,21 @@ func (m *MemoryStore) Rotate(ctx context.Context, familyID, oldHash string, next
 		}
 		return Session{}, ErrTokenReuseDetected
 	}
+	if !now.Before(old.ExpiresAt) || !now.Before(old.AbsoluteExpiresAt) {
+		return Session{}, ErrInvalidSession
+	}
 	if old.RotatedAt != nil {
 		for _, s := range m.sessions {
 			if s.FamilyID == familyID && s.ParentHash == oldHash && s.RevokedAt == nil {
+				if !now.Before(s.ExpiresAt) || !now.Before(s.AbsoluteExpiresAt) || s.RotatedAt != nil {
+					return Session{}, ErrInvalidSession
+				}
 				return cloneSession(s), nil
 			}
 		}
 		return Session{}, ErrInvalidSession
 	}
-	if !now.Before(old.ExpiresAt) || !now.Before(old.AbsoluteExpiresAt) || !validSession(next) || next.FamilyID != familyID || next.UserID != old.UserID || next.AbsoluteExpiresAt.After(old.AbsoluteExpiresAt) || next.RevokedAt != nil || next.RotatedAt != nil {
+	if !validSession(next) || !now.Before(next.ExpiresAt) || !now.Before(next.AbsoluteExpiresAt) || next.FamilyID != familyID || next.UserID != old.UserID || next.AbsoluteExpiresAt.After(old.AbsoluteExpiresAt) || next.RevokedAt != nil || next.RotatedAt != nil {
 		return Session{}, ErrInvalidSession
 	}
 	for _, s := range m.sessions {

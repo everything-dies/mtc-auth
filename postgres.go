@@ -133,10 +133,20 @@ func (p *PostgresStore) Rotate(ctx context.Context, family, oldHash string, next
 		}
 		return Session{}, ErrTokenReuseDetected
 	}
-	if old.RotatedAt != nil {
-		return p.scan(tx.QueryRow(ctx, selectSession+`WHERE family_id=$1 AND parent_hash=$2 AND revoked_at IS NULL`, family, oldHash))
+	if !now.Before(old.ExpiresAt) || !now.Before(old.AbsoluteExpiresAt) {
+		return Session{}, ErrInvalidSession
 	}
-	if !now.Before(old.ExpiresAt) || !now.Before(old.AbsoluteExpiresAt) || !validSession(next) || next.FamilyID != family || next.UserID != old.UserID || next.AbsoluteExpiresAt.After(old.AbsoluteExpiresAt) || next.RotatedAt != nil || next.RevokedAt != nil {
+	if old.RotatedAt != nil {
+		s, err := p.scan(tx.QueryRow(ctx, selectSession+`WHERE family_id=$1 AND parent_hash=$2 AND revoked_at IS NULL`, family, oldHash))
+		if err != nil {
+			return Session{}, err
+		}
+		if s.RotatedAt != nil || !now.Before(s.ExpiresAt) || !now.Before(s.AbsoluteExpiresAt) {
+			return Session{}, ErrInvalidSession
+		}
+		return s, nil
+	}
+	if !validSession(next) || !now.Before(next.ExpiresAt) || !now.Before(next.AbsoluteExpiresAt) || next.FamilyID != family || next.UserID != old.UserID || next.AbsoluteExpiresAt.After(old.AbsoluteExpiresAt) || next.RotatedAt != nil || next.RevokedAt != nil {
 		return Session{}, ErrInvalidSession
 	}
 	if _, err = tx.Exec(ctx, `UPDATE auth_sessions SET rotated_at=$2 WHERE token_hash=$1`, oldHash, now); err != nil {

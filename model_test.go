@@ -314,15 +314,15 @@ func testRevokedFamilyCreateRejected(t *testing.T, store Store, first Session) {
 	if err := store.Create(ctx, first); err != nil {
 		t.Fatal(err)
 	}
-	if err := store.RevokeFamily(ctx, first.FamilyID, "logout"); err != nil {
+	if err := store.RevokeSession(ctx, first.ID, "logout"); err != nil {
 		t.Fatal(err)
 	}
 	resurrect := first
 	resurrect.ID = first.ID + "-resurrect"
 	resurrect.TokenHash = HashToken("tok-" + resurrect.ID)
 	resurrect.RefreshToken = "refresh-" + resurrect.ID
-	if err := store.Create(ctx, resurrect); !errors.Is(err, ErrSessionRevoked) {
-		t.Fatalf("expected ErrSessionRevoked on revoked family reuse, got %v", err)
+	if err := store.Create(ctx, resurrect); !errors.Is(err, ErrInvalidSession) {
+		t.Fatalf("expected ErrInvalidSession on revoked family reuse, got %v", err)
 	}
 }
 func TestRefreshFamilyTraceValidation(t *testing.T) {

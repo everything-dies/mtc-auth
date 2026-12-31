@@ -105,12 +105,9 @@ func (p *PostgresStore) Create(ctx context.Context, s Session) error {
 	if _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, s.FamilyID); err != nil {
 		return err
 	}
-	var anyRow, anyRevoked bool
-	if err = tx.QueryRow(ctx, `SELECT count(*) > 0, COALESCE(bool_or(revoked_at IS NOT NULL), false) FROM auth_sessions WHERE family_id=$1`, s.FamilyID).Scan(&anyRow, &anyRevoked); err != nil {
+	var anyRow bool
+	if err = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM auth_sessions WHERE family_id=$1)`, s.FamilyID).Scan(&anyRow); err != nil {
 		return err
-	}
-	if anyRevoked {
-		return ErrSessionRevoked
 	}
 	if anyRow {
 		return ErrInvalidSession

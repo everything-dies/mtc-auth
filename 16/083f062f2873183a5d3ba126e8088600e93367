@@ -1,0 +1,23 @@
+postgres.go
+  s_eb688dde739552::t_355f59436894ce 136-138,140-147,149
+store.go
+  s_eb688dde739552::t_355f59436894ce 124-126,130-132,138
+rules_test.go
+  s_eb688dde739552::t_0b81382024fef2 1-86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "16083f062f2873183a5d3ba126e8088600e93367",
+  "prompts": {},
+  "sessions": {
+    "s_eb688dde739552": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ca39-2cdd-7510-a2c6-5e7c7c2f5ca1",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
